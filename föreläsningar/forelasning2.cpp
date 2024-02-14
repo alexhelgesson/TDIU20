@@ -119,7 +119,7 @@ bool Card::operator >(Card const& rhs) const
 
 std::ostream& operator <<(std::ostream& os, Card const& rhs)
 {
-    os << ths.to_string();
+    os << rhs.to_string();
     return os; 
 }
 
@@ -135,6 +135,7 @@ Card Card::operator++(int);
     ++(*this);
     return tmp;
 }
+
 
 
 
