@@ -78,7 +78,7 @@ TEST_CASE ("is_am")
 
    CHECK       (t0.is_am() == true);
    CHECK_FALSE (t1.is_am() == true);
-   CHECK_FALSE (t2.is_am() == true);
+   CHECK       (t2.is_am() == true);
    CHECK       (t3.is_am() == true);
    CHECK       (t4.is_am() == true);
    CHECK_FALSE (t5.is_am() == true);

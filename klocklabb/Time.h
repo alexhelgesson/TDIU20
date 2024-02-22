@@ -4,22 +4,25 @@
 #include <string>
 #include <sstream>
 #include <stdexcept>
+#define CATCH_CONFIG_MAIN
+#include "catch.hpp"
 
 
 class Time {
     public:
 
         //Functions
-        Time();
+        Time() = default;
         Time(int hour, int minute, int second);
         Time(std::string const& string_time);
-        std::string to_string() const;
-        std::string to_string(bool is_twelve_hour_format) const;
+        std::string to_string(bool is_twelve_hour_format = false) const;
         int get_hour() const;
         int get_minute() const;
         int get_second() const;
         bool is_am() const;
         void format();
+        int to_seconds() const;
+        
         
         //Operators
         Time& operator++();
@@ -32,7 +35,6 @@ class Time {
         bool operator<=(Time const& rhs) const;
         bool operator>(Time const& rhs) const;
         bool operator>=(Time const& rhs) const;
-        
 
         //Bonus
         Time& operator+=(int);
@@ -41,7 +43,10 @@ class Time {
     private:
         int hour;
         int minute;
-        int second;      
+        int second;
+
+        std::string time_string_format(bool is_twelve_hour_format) const;
+        void validate_time() const;
 };
 
 std::ostream& operator<<(std::ostream& os, Time const& rhs);

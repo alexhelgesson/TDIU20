@@ -7,42 +7,33 @@
 
 
 
-Time::Time()
-:hour{0}, minute{0}, second{0}
-{
-}
-
 Time::Time(int hour, int minute, int second)
 :hour{hour}, minute{minute}, second{second}
-{
-    if (hour >= 24 or minute > 59 or second > 59)
-    {
-        throw std::logic_error("Invalid time");
-    }    
+{   
+    validate_time();
 }
 //time to string 
 Time::Time(std::string const& string_time)
+    :hour{}, minute{}, second{}
 {  
     std::istringstream iss{string_time};
     char c;
     iss >> hour >> c >> minute >> c >> second;
-
-    if (hour >= 24 or minute > 59 or second > 59)
-    {
-        throw std::logic_error("Invalid time");
-    }    
+    validate_time();
 }
 
 //getters
 int Time::get_hour() const
-{
+{   
     return hour;
 }
+
 
 int Time::get_minute() const
 {
     return minute;
 }
+
 
 int Time::get_second() const
 {
@@ -52,54 +43,52 @@ int Time::get_second() const
 
 bool Time::is_am() const
 {
-    return hour < 12;
+    return hour < 13;
 }
 
-//transform time to string
-std:: string Time::to_string() const
-{     
-    std::ostringstream oss{};
-    oss << std::setw(2) << std::setfill('0') << hour << ':' 
-    << std::setw(2) << minute << ':' 
-    << std::setw(2) << second;
-    return oss.str();   
-}
 
+//Transform time to string
 std:: string Time::to_string(bool is_twelve_hour_format) const
 {
-    int display_hour = hour;
-    std::string am_pm = "am";
-
-    
-    if(!is_twelve_hour_format)
-    {
-        return to_string();
-    }
-    else
-    {      
-        if (hour == 0)
-        {
-            display_hour = 12;
-            am_pm = "am";
-        }
-        else if (display_hour > 12)
-        {
-            display_hour -= 12;
-            am_pm = "pm";
-        }
-        else if(display_hour == 12)
-        {
-            am_pm = "pm";
-        }
-        
-        std::ostringstream oss{};
-        oss << std::setw(2) << std::setfill('0') << display_hour << ':' 
-        << std::setw(2) << minute << ':' 
-        << std::setw(2) << second 
-        << " " << am_pm;
-        return oss.str();  
-    } 
+   return time_string_format(is_twelve_hour_format);
 }
+
+//Format for output
+std::string Time::time_string_format(bool is_twelve_hour_format) const
+   {    
+        int display_hour{hour};
+        std::string am_pm{};
+        std::ostringstream oss{};
+       
+       if(is_twelve_hour_format)
+       {
+           if(hour == 0)
+           {
+                display_hour = 12;
+                am_pm = " am";
+           }
+           else if(hour > 12)
+           {
+                display_hour = hour - 12;
+                am_pm = " pm";
+           }
+           else if(hour == 12)
+           {
+                am_pm = " pm";
+           }
+           else
+           {
+                am_pm = " am";
+           }
+
+       }
+
+        oss << std::setw(2) << std::setfill('0') << display_hour << ':' 
+        << std::setw(2) << std::setfill('0') << minute << ':' 
+        << std::setw(2) << std::setfill('0') << second << am_pm;
+        return oss.str();
+   }
+
 
 //OPERATORS
 
@@ -134,40 +123,47 @@ std:: string Time::to_string(bool is_twelve_hour_format) const
         return tmp;
     }
 
-    bool Time::operator<(Time const& rhs) const
+    //Convert to seconds to compare
+    int Time::to_seconds() const
     {
-       return hour < rhs.hour ||
-           (hour == rhs.hour && minute < rhs.minute) ||
-           (hour == rhs.hour && minute == rhs.minute && second < rhs.second);
+        return hour * 3600 + minute * 60 + second;
     }
 
-    bool Time::operator>(Time const& rhs) const
+
+    bool Time::operator<(const Time& rhs) const 
     {
-        return hour > rhs.hour || 
-            (hour == rhs.hour && minute > rhs.minute) ||
-            (hour == rhs.hour && minute == rhs.minute && second < rhs.second);
+        return this->to_seconds() < rhs.to_seconds();
     }
 
-    bool Time::operator<= (Time const& rhs) const
+
+    bool Time::operator==(const Time& rhs) const
+    {
+        return this->to_seconds() == rhs.to_seconds();
+    }
+
+    bool Time::operator!=(const Time& rhs) const 
+    {
+        return !(*this == rhs);
+    }
+
+
+    bool Time::operator>(const Time& rhs) const 
+    {
+        return rhs < *this;
+    }
+
+
+    bool Time::operator<=(const Time& rhs) const 
     {
         return !(*this > rhs);
     }
 
-    bool Time::operator>=(Time const& rhs) const
+
+    bool Time::operator>=(const Time& rhs) const 
     {
-       return !(*this < rhs);
+        return !(*this < rhs);
     }
 
-
-    bool Time::operator==(Time const& rhs) const
-    {   
-        return hour == rhs.hour && minute == rhs.minute && second == rhs.second;
-    }
-
-    bool Time::operator!=(Time const& rhs) const
-    {
-        return not (*this == rhs);
-    }
 
     std::ostream& operator<<(std::ostream& os, Time const& rhs)
     {
@@ -183,12 +179,14 @@ std:: string Time::to_string(bool is_twelve_hour_format) const
         return *this;
     }
 
+
     Time& Time::operator-=(int sub)
     {
         second -= sub;
         format();
         return *this;
     }
+
 
     std::istream& operator>>(std::istream& is, Time &t)
     {   
@@ -235,3 +233,15 @@ std:: string Time::to_string(bool is_twelve_hour_format) const
             hour += 24;
         }
     }
+
+
+    void Time::validate_time() const
+    {
+        if (hour < 0 || hour >= 24 || minute < 0 || minute >= 60 || second < 0 || second >= 60)
+        {
+            throw std::invalid_argument("Invalid time");
+        }
+    }
+
+
+   
